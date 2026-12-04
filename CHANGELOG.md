@@ -2,6 +2,11 @@
 
 Each version's notes show in the app under **What's new**, and on its GitHub release.
 
+## 2.2.0
+
+- New: `ReactivePathing.reactOnlyWhen(...)` turns reacting off, for example from a dashboard switch. It is checked when each path starts; while it is off, paths with regions run like normal paths. Without a switch, paths always react.
+- Changed: path files no longer save a piece distance for game piece regions. The robot library hasn't used it since 2.1.0: it uses the orange zone, which the app adds to every game piece region. Older files still open, and the old setting is dropped the next time they are saved.
+
 ## 2.1.0
 
 - Changed: the camera library is now **Robot Detection** (it was Mercury Vision), and it is much simpler. Install `https://aarya470.github.io/FRC-Robot-Vision/RobotDetection.json` and delete `MercuryVision.json`. See "Upgrading from 2.0.0" in the README.

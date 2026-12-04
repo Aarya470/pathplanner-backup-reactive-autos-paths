@@ -68,14 +68,9 @@ class ObstacleRegion {
   /// What the region watches for
   RegionTrigger trigger;
 
-  /// Game piece regions: how close a piece must be to the robot to go get it, meters
-  double pieceMaxDistance;
-
-  static const double defaultPieceMaxDistance = 2.0;
-
   /// Game piece regions: corners of the pickup zone in field meters, in order around the edge.
-  /// When set, a piece is picked up only if it is inside this zone, and [pieceMaxDistance] is not
-  /// used. Null means no zone.
+  /// A piece is picked up only if it is inside this zone. Null means no zone (game piece regions
+  /// get one added when the path loads).
   List<Translation2d>? pickupZone;
 
   /// Half the width of a new pickup zone, meters
@@ -89,7 +84,6 @@ class ObstacleRegion {
     this.action = RegionAction.continuePath,
     this.divertPath,
     this.trigger = RegionTrigger.robot,
-    this.pieceMaxDistance = defaultPieceMaxDistance,
     this.pickupZone,
   });
 
@@ -119,9 +113,6 @@ class ObstacleRegion {
             ? null
             : _nestedPath(json['divertPath'], pathsDir, fs),
         trigger = RegionTrigger.fromName(json['trigger']),
-        pieceMaxDistance = json['pieceMaxDistance'] == null
-            ? defaultPieceMaxDistance
-            : (json['pieceMaxDistance'] as num).toDouble(),
         pickupZone = _zoneFromJson(json['pickupZone']);
 
   static List<Translation2d>? _zoneFromJson(dynamic value) {
@@ -141,7 +132,6 @@ class ObstacleRegion {
       action: action,
       divertPath: _copyDivertPath(),
       trigger: trigger,
-      pieceMaxDistance: pieceMaxDistance,
       pickupZone: pickupZone == null ? null : List.of(pickupZone!),
     );
   }
@@ -170,7 +160,6 @@ class ObstacleRegion {
       'action': action.name,
       if (divertPath != null) 'divertPath': divertPath!.toJson(),
       'trigger': trigger.name,
-      'pieceMaxDistance': pieceMaxDistance,
       if (pickupZone != null)
         'pickupZone': [for (final c in pickupZone!) c.toJson()],
     };
@@ -186,11 +175,15 @@ class ObstacleRegion {
       other.blockTimeoutSec == blockTimeoutSec &&
       other.action == action &&
       other.trigger == trigger &&
-      other.pieceMaxDistance == pieceMaxDistance &&
       listEquals(other.pickupZone, pickupZone);
 
   @override
-  int get hashCode => Object.hash(startPos, endPos, obstacleTeam,
-      blockTimeoutSec, action, trigger, pieceMaxDistance,
+  int get hashCode => Object.hash(
+      startPos,
+      endPos,
+      obstacleTeam,
+      blockTimeoutSec,
+      action,
+      trigger,
       pickupZone == null ? null : Object.hashAll(pickupZone!));
 }

@@ -95,6 +95,7 @@ public class ReactivePathCommand extends Command {
   private boolean finishAfterGoingBack;
   private Command intake; // the intake command we started, or null
   private boolean intakeRunByHand; // true if we run the intake command ourselves
+  private boolean reacting; // false if reacting is switched off for this run
 
   public ReactivePathCommand(PathPlannerPath path, List<Region> regions) {
     this.path = path;
@@ -125,6 +126,12 @@ public class ReactivePathCommand extends Command {
     activeRegion = null;
     intake = null;
     finishAfterGoingBack = false;
+    try {
+      reacting = ReactivePathing.reactingOn.getAsBoolean(); // read once, when the path starts
+    } catch (RuntimeException e) {
+      reacting = true;
+      DriverStation.reportError("Reactive Pathing: the reactOnlyWhen switch threw " + e, false);
+    }
     regionStates.clear();
     for (Region region : regions) {
       regionStates.add(new RegionState(region));
@@ -212,6 +219,9 @@ public class ReactivePathCommand extends Command {
    * @return true if one reacted (and started a new step)
    */
   private boolean checkRegions() {
+    if (!reacting) {
+      return false; // switched off: just follow the path
+    }
     double pos = currentPathPosition();
     for (RegionState state : regionStates) {
       if (state.done) {

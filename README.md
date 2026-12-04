@@ -88,6 +88,10 @@ ReactivePathing.pickUpGamePieces(
     intake::intakeCommand,   // the command that runs your intake
     intake::hasPiece);       // your beam break, or null
 ReactivePathing.intakeIsOnBack();   // only if it is
+
+// Optional: a dashboard switch to turn reacting off (checked when each path starts)
+SmartDashboard.putBoolean("React to cameras", true);
+ReactivePathing.reactOnlyWhen(() -> SmartDashboard.getBoolean("React to cameras", true));
 ```
 
 During a pickup, your intake command runs while the robot heads for the piece and is stopped when it has it (or gives up). Autos that use the intake elsewhere (named commands, markers, parallel groups) work fine. If some other command outside the auto is using a subsystem your intake command needs, the intake isn't started, so that command isn't cancelled, and you get a warning.
@@ -103,6 +107,7 @@ Each part is optional: without a robot camera, robot regions just follow the pat
 | `ReactivePathing.pathfindToPose(pose, constraints)` | Drives to a pose. Use it instead of `AutoBuilder.pathfindToPose(...)`, which doesn't work after `ReactivePathing.configure(...)` |
 | `ReactivePathing.pathfindToPoseFlipped(bluePose, constraints)` | The same, for a pose on the blue side, flipped when you are red. Use it instead of `AutoBuilder.pathfindToPoseFlipped(...)` |
 | `ReactivePathing.pathfindThenFollowPath(path, constraints)` | Drives to a path's start, then follows it. Use it instead of `AutoBuilder.pathfindThenFollowPath(...)` |
+| `ReactivePathing.reactOnlyWhen(() -> ...)` | A switch for reacting, checked when each path starts. While it is false, paths run like normal paths. |
 
 While a path with regions runs, the dashboard shows `Reactive Pathing/Step`: following the path, waiting for a robot, picking up, going back to the path, or diverting.
 

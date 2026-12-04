@@ -78,7 +78,6 @@
       "blockTimeoutSec": null,
       "action": "continuePath",
       "trigger": "gamePiece",
-      "pieceMaxDistance": 1.5,
       "pickupZone": [
         {
           "x": 2.66,

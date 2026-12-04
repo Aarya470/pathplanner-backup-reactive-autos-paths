@@ -80,18 +80,17 @@ void main() {
     expect(region.endPos, 0.8);
   });
 
-  test('Game piece region round trips its trigger and distance', () {
+  test('Game piece region round trips its trigger', () {
     ObstacleRegion region = ObstacleRegion(
       startPos: 0.2,
       endPos: 0.8,
       action: RegionAction.continuePath,
       trigger: RegionTrigger.gamePiece,
-      pieceMaxDistance: 1.5,
     );
 
     Map<String, dynamic> json = region.toJson();
     expect(json['trigger'], 'gamePiece');
-    expect(json['pieceMaxDistance'], 1.5);
+    expect(json.containsKey('pieceMaxDistance'), isFalse);
 
     ObstacleRegion parsed = ObstacleRegion.fromJson(json,
         pathsDir: '/paths', fs: MemoryFileSystem());
@@ -107,7 +106,6 @@ void main() {
       'action': 'divert',
     }, pathsDir: '/paths', fs: MemoryFileSystem());
     expect(parsed.trigger, RegionTrigger.robot);
-    expect(parsed.pieceMaxDistance, ObstacleRegion.defaultPieceMaxDistance);
   });
 
   test('Pickup zone round trips through the path file', () {
@@ -168,5 +166,16 @@ void main() {
       Translation2d(2.5, 3.5),
       Translation2d(1.5, 3.5),
     ]);
+  });
+
+  test('Files from older versions with a piece distance still load', () {
+    ObstacleRegion parsed = ObstacleRegion.fromJson({
+      'startPos': 0.2,
+      'endPos': 0.8,
+      'trigger': 'gamePiece',
+      'pieceMaxDistance': 1.5,
+    }, pathsDir: '/paths', fs: MemoryFileSystem());
+    expect(parsed.trigger, RegionTrigger.gamePiece);
+    expect(parsed.toJson().containsKey('pieceMaxDistance'), isFalse);
   });
 }

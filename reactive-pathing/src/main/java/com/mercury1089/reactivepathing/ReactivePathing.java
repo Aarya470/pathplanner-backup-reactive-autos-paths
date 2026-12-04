@@ -57,6 +57,9 @@ public class ReactivePathing {
   static BooleanSupplier hasGamePiece = null;
   static boolean intakeOnBack = false;
 
+  // When false, paths with regions run like normal paths
+  static BooleanSupplier reactingOn = () -> true;
+
   private ReactivePathing() {}
 
   // ---------------------------------------------------------------- setup
@@ -145,6 +148,20 @@ public class ReactivePathing {
   /** Call this if the intake is on the back of the robot, so the robot backs onto pieces. */
   public static void intakeIsOnBack() {
     intakeOnBack = true;
+  }
+
+  /**
+   * A switch for reacting. It is checked once, when each path starts: if it is false, that path
+   * runs like a normal path and ignores its regions. Without a switch (or with null), paths always
+   * react. For example, a dashboard switch:
+   *
+   * <pre>{@code
+   * SmartDashboard.putBoolean("React to cameras", true);
+   * ReactivePathing.reactOnlyWhen(() -> SmartDashboard.getBoolean("React to cameras", true));
+   * }</pre>
+   */
+  public static void reactOnlyWhen(BooleanSupplier on) {
+    reactingOn = on != null ? on : () -> true;
   }
 
   // ---------------------------------------------------------------- pathfinding
@@ -285,6 +302,7 @@ public class ReactivePathing {
     intakeCommand = null;
     hasGamePiece = null;
     intakeOnBack = false;
+    reactingOn = () -> true;
     AutoBuilder.resetForTesting();
   }
 }

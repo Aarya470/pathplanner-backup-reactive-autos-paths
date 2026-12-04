@@ -482,4 +482,44 @@ public class SimulatedAutoTest extends WpilibTest {
     assertEndsAt(8, 4);
     assertTrue(timeStoppedInRegion < 0.5, "didn't stop, but stopped " + timeStoppedInRegion + " s");
   }
+
+  @Test
+  public void theSwitchTurnsReactingOff() throws Exception {
+    useCameras();
+    robotsOnField.add(new Translation2d(4.2, 4.1)); // right on the path
+    boolean[] on = {false};
+    ReactivePathing.reactOnlyWhen(() -> on[0]);
+
+    // One command, run twice, like an auto that runs in more than one match
+    List<Region> regions = List.of(robotRegion(1.5, Region.Action.CONTINUE, Region.Team.ANY, null));
+    Command auto = new ReactivePathCommand(straightPath(), regions);
+    run(auto, 20);
+    assertEndsAt(8, 4);
+    assertTrue(timeStoppedInRegion < 0.5, "switched off, so it shouldn't wait, but waited " + timeStoppedInRegion + " s");
+
+    // Switched back on: the next run waits again
+    on[0] = true;
+    drive.pose = new Pose2d(2, 4, Rotation2d.kZero);
+    timeStoppedInRegion = 0;
+    run(auto, 20);
+    assertTrue(timeStoppedInRegion >= 1.4, "switched on, so it should wait, but waited " + timeStoppedInRegion + " s");
+  }
+
+  @Test
+  public void aMissingSwitchMeansAlwaysOn() throws Exception {
+    useCameras();
+    robotsOnField.add(new Translation2d(4.2, 4.1));
+    ReactivePathing.reactOnlyWhen(null);
+    run(new ReactivePathCommand(straightPath(), List.of(robotRegion(1.5, Region.Action.CONTINUE, Region.Team.ANY, null))), 20);
+    assertEndsAt(8, 4);
+    assertTrue(timeStoppedInRegion >= 1.4, "no switch, so it should wait, but waited " + timeStoppedInRegion + " s");
+  }
+
+  @Test
+  public void aBrokenSwitchDoesNotStopTheAuto() throws Exception {
+    useCameras();
+    ReactivePathing.reactOnlyWhen(() -> { throw new RuntimeException("dashboard gone"); });
+    run(new ReactivePathCommand(straightPath(), List.of(robotRegion(1.5, Region.Action.CONTINUE, Region.Team.ANY, null))), 20);
+    assertEndsAt(8, 4);
+  }
 }

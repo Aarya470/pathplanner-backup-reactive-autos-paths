@@ -104,8 +104,7 @@
       "obstacleTeam": "any",
       "blockTimeoutSec": 1.0,
       "action": "continuePath",
-      "trigger": "robot",
-      "pieceMaxDistance": null
+      "trigger": "robot"
     }
   ]
 }

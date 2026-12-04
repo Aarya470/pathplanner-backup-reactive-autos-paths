@@ -88,6 +88,10 @@ public class RobotContainer {
   private void configureRegions() {
     ReactivePathing.watchForRobots(robotCamera);
 
+    // A dashboard switch to turn reacting off before a match. It is checked when each path starts.
+    SmartDashboard.putBoolean("React to cameras", true);
+    ReactivePathing.reactOnlyWhen(() -> SmartDashboard.getBoolean("React to cameras", true));
+
     ReactivePathing.intakeIsOnBack();
     ReactivePathing.pickUpGamePieces(
         pieceCamera,
