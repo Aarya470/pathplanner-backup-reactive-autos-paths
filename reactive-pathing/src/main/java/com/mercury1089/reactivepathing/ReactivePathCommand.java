@@ -43,11 +43,36 @@ import java.util.List;
  * joins. Event markers on the part it skipped don't run.
  */
 public class ReactivePathCommand extends Command {
-  /** A robot this close to the region's part of the path is "in the way", in meters */
-  static final double BLOCKING_DISTANCE = 0.6;
+  /**
+   * A robot whose middle is this close to the region's part of the path is "in the way", in
+   * meters: about half our robot's width plus half of theirs, so their bumpers would touch ours.
+   */
+  static final double BLOCKING_DISTANCE = 0.9;
 
   /** How far ahead along the path to look for the robot each loop, in meters */
   static final double SEARCH_AHEAD_METERS = 1.0;
+
+  /**
+   * How long a robot the camera saw is remembered after it drops out of the picture, in seconds.
+   * Robots drop out for a moment all the time: when they get too close to fit in the picture, when
+   * something hides them, or when the model misses a frame.
+   */
+  static final double ROBOT_MEMORY_SECONDS = 0.5;
+
+  /** A robot the camera saw, and when */
+  private static class SeenRobot {
+    final Translation2d position;
+    final Sighting.Color color;
+    final double time;
+
+    SeenRobot(Translation2d position, Sighting.Color color, double time) {
+      this.position = position;
+      this.color = color;
+      this.time = time;
+    }
+  }
+
+  private final List<SeenRobot> seenRobots = new ArrayList<>();
 
   /** After reaching a game piece, keep the intake running this long (if there's no hasGamePiece) */
   static final double HOLD_STILL_SECONDS = 0.5;
@@ -132,6 +157,7 @@ public class ReactivePathCommand extends Command {
       reacting = true;
       DriverStation.reportError("Reactive Pathing: the reactOnlyWhen switch threw " + e, false);
     }
+    seenRobots.clear();
     regionStates.clear();
     for (Region region : regions) {
       regionStates.add(new RegionState(region));
@@ -141,6 +167,7 @@ public class ReactivePathCommand extends Command {
 
   @Override
   public void execute() {
+    rememberRobots();
     if (step == Step.FOLLOWING_PATH) {
       if (checkRegions()) {
         return; // a region reacted and started a new step
@@ -294,9 +321,9 @@ public class ReactivePathCommand extends Command {
 
   /** @return true if a robot that counts for this region is near the region's part of the path */
   private boolean isBlocked(Region region) {
-    for (Sighting robot : ReactivePathing.robotCamera.getRobots()) {
-      Translation2d robotPosition = robot.getFieldPosition();
-      if (robotPosition == null || !teamCounts(region.team, robot.getColor())) {
+    for (SeenRobot robot : seenRobots) {
+      Translation2d robotPosition = robot.position;
+      if (!teamCounts(region.team, robot.color)) {
         continue;
       }
       for (int i = 0; i < points.size(); i++) {
@@ -307,6 +334,25 @@ public class ReactivePathCommand extends Command {
       }
     }
     return false;
+  }
+
+  /** Add the robots the camera sees now, and forget the ones not seen for a while. */
+  private void rememberRobots() {
+    double now = Timer.getFPGATimestamp();
+    seenRobots.removeIf(robot -> now - robot.time > ROBOT_MEMORY_SECONDS);
+    if (ReactivePathing.robotCamera == null || !reacting) {
+      return;
+    }
+    for (Sighting robot : ReactivePathing.robotCamera.getRobots()) {
+      Translation2d position = robot.getFieldPosition();
+      if (position == null) {
+        continue;
+      }
+      // The same robot seen again (about the same spot): replace the old one instead of adding
+      seenRobots.removeIf(
+          old -> old.color == robot.getColor() && old.position.getDistance(position) < 0.3);
+      seenRobots.add(new SeenRobot(position, robot.getColor(), now));
+    }
   }
 
   /** @return true if a robot of this color counts for a region set to this team */

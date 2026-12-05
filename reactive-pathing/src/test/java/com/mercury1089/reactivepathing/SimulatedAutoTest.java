@@ -473,6 +473,65 @@ public class SimulatedAutoTest extends WpilibTest {
   }
 
   @Test
+  public void aRobotThatDropsOutOfThePictureJustBeforeTheRegionStillCounts() throws Exception {
+    // Seen until just before the region (x = 3.8), then out of the picture (too close to fit)
+    useCameras();
+    robotsOnField.add(new Translation2d(4.2, 4.1));
+    List<Region> regions = List.of(robotRegion(1.5, Region.Action.CONTINUE, Region.Team.ANY, null));
+    Command auto = new ReactivePathCommand(straightPath(), regions);
+    CommandScheduler.getInstance().schedule(auto);
+    for (int i = 0; i < 500 && drive.pose.getX() < 3.7; i++) {
+      drive.step(0.02);
+      SimHooks.stepTiming(0.02);
+      DriverStationSim.notifyNewData();
+      DriverStation.refreshData();
+      CommandScheduler.getInstance().run();
+    }
+    robotsOnField.clear();
+    run(auto, 20);
+    assertTrue(timeStoppedInRegion >= 1.4, "should wait, but stopped " + timeStoppedInRegion + " s");
+  }
+
+  @Test
+  public void aRobotLongGoneBeforeTheRegionDoesNotCount() throws Exception {
+    useCameras();
+    robotsOnField.add(new Translation2d(4.2, 4.1));
+    List<Region> regions = List.of(robotRegion(1.5, Region.Action.CONTINUE, Region.Team.ANY, null));
+    Command auto = new ReactivePathCommand(straightPath(), regions);
+    CommandScheduler.getInstance().schedule(auto);
+    for (int i = 0; i < 500 && drive.pose.getX() < 2.3; i++) { // leaves well before the region
+      drive.step(0.02);
+      SimHooks.stepTiming(0.02);
+      DriverStationSim.notifyNewData();
+      DriverStation.refreshData();
+      CommandScheduler.getInstance().run();
+    }
+    robotsOnField.clear();
+    run(auto, 20);
+    assertTrue(timeStoppedInRegion < 0.5, "shouldn't wait, but stopped " + timeStoppedInRegion + " s");
+  }
+
+  @Test
+  public void aRobotBesideThePathCloseEnoughToHitCounts() throws Exception {
+    useCameras();
+    robotsOnField.add(new Translation2d(4.2, 4.8)); // its middle 0.8 m beside the path: bumpers touch
+
+    List<Region> regions = List.of(robotRegion(1.5, Region.Action.CONTINUE, Region.Team.ANY, null));
+    run(new ReactivePathCommand(straightPath(), regions), 20);
+    assertTrue(timeStoppedInRegion >= 1.4, "should wait, but stopped " + timeStoppedInRegion + " s");
+  }
+
+  @Test
+  public void aRobotBesideThePathWithRoomToPassDoesNotCount() throws Exception {
+    useCameras();
+    robotsOnField.add(new Translation2d(4.2, 5.2)); // 1.2 m beside the path: room to pass
+
+    List<Region> regions = List.of(robotRegion(1.5, Region.Action.CONTINUE, Region.Team.ANY, null));
+    run(new ReactivePathCommand(straightPath(), regions), 20);
+    assertTrue(timeStoppedInRegion < 0.5, "shouldn't wait, but stopped " + timeStoppedInRegion + " s");
+  }
+
+  @Test
   public void aRobotAwayFromTheRegionDoesNotCount() throws Exception {
     useCameras();
     robotsOnField.add(new Translation2d(4.2, 6.5)); // 2.5 m off the path, beside the region

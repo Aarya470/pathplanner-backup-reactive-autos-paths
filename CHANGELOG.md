@@ -2,6 +2,12 @@
 
 Each version's notes show in the app under **What's new**, and on its GitHub release.
 
+## 2.2.1
+
+- A robot now counts as "in the way" if its middle is within 0.9 m of the region's part of the path (was 0.6 m): about half our robot plus half of theirs, so their bumpers would touch ours.
+- Robots the camera saw in the last 0.5 s still count. A robot drops out of the picture for a moment when it gets too close to fit, when something hides it, or when the model misses a frame; before, the robot that was most in the way could be the one that didn't count.
+- The example uses Robot Detection 2.0.1, which fixes "Robots seen" staying 0 with PhotonVision and places robots at their middle.
+
 ## 2.2.0
 
 - New: `ReactivePathing.reactOnlyWhen(...)` turns reacting off, for example from a dashboard switch. It is checked when each path starts; while it is off, paths with regions run like normal paths. Without a switch, paths always react.
