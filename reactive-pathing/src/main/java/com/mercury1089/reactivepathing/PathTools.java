@@ -132,6 +132,7 @@ class PathTools {
             path.getGoalEndState(),
             path.isReversed());
     rest.name = path.name;
+    rest.preventFlipping = path.preventFlipping;
     return rest;
   }
 

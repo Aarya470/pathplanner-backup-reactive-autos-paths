@@ -100,13 +100,46 @@ Each camera needs its class numbers set (`redRobotClasses`, `gamePieceClasses`, 
 
 Each part is optional: without a robot camera, robot regions just follow the path, and without a game piece camera, game piece regions just follow the path. One camera can do both, if its model sees both. See the [Robot Detection README](https://github.com/Aarya470/FRC-Robot-Vision) for every camera option, and for using cameras outside of autos.
 
+### 4. In teleop (optional)
+
+The driver holds a button and the robot does one job on its own, reacting to the cameras like in an auto. Letting go of the button, or moving a stick, gives control back right away.
+
+```java
+// Give it the sticks your drive command uses
+ReactivePathing.stopWhenDriverMoves(driver::getLeftX, driver::getLeftY, driver::getRightX);
+
+// Only in teleop: in auto, a button press would interrupt your auto
+Trigger teleop = new Trigger(DriverStation::isTeleop);
+
+// Drive to the scoring spot, around robots the camera sees
+driver.a().and(teleop).whileTrue(ReactivePathing.pathfindToPoseFlipped(SCORE_POSE, constraints));
+// Drive to the Score path, then follow it with its regions (wait, divert, pick up)
+driver.b().and(teleop).whileTrue(ReactivePathing.pathfindThenFollowPath("Score", constraints));
+// Drive to the closest game piece the camera sees, with the intake on, until it's in
+driver.x().and(teleop).whileTrue(ReactivePathing.pickUpClosestGamePiece(2.0));
+```
+
+With joysticks instead of a gamepad, give it the joystick axes, such as `leftJoystick::getX, leftJoystick::getY, rightJoystick::getX`.
+
+How it behaves:
+
+- **Robots in the way:** while it drives to a spot (or to a path's start), robots the camera saw in the last half second are obstacles for PathPlanner's pathfinder, and it replans when one gets in the way. It keeps about 1 m between the middles of the robots, so it usually goes around, but bumpers can still touch. It can only avoid what the camera sees, so it works best when the camera faces where the robot drives. Within about 2 m of the spot it stops replanning (that's PathPlanner), and a robot parked right on the spot isn't avoided, so the robot can still get there.
+- **Never stuck:** closer than 0.5 m, or when PathPlanner's pathfinder finds no route (it can next to the walls), it drives a straight path there instead, so pressing the button always does something. A straight path doesn't go around anything.
+- **Taking over:** a stick moved past 0.15 ends the command and stops the robot, so your drive command takes over. It only counts once the sticks have been in the middle, so pushing a stick while pressing the button doesn't end it at once. To start again, let go of the button and press it again. Sticks never end anything in auto.
+- **Picking up:** it steers by where the piece is in the picture, so it works even if odometry has drifted. With no piece in sight it holds still and keeps looking. It ends when your beam break says the piece is in (at once, if you already hold one); without a beam break, after one try.
+- **Following a path:** the robot stops at the path's start, then follows it. While it runs, it holds the subsystems of the path's event markers, so another button using those subsystems (such as an intake button) cancels it.
+- **The switch:** with `reactOnlyWhen(...)` off, it doesn't avoid robots or react to regions (it is read when each command starts).
+- It doesn't line up exactly at the end: PathPlanner stops when its path is done. For an exact line-up, follow it with your own alignment command.
+
 ### Other things you can use
 
 | Call | Does |
 | --- | --- |
-| `ReactivePathing.pathfindToPose(pose, constraints)` | Drives to a pose. Use it instead of `AutoBuilder.pathfindToPose(...)`, which doesn't work after `ReactivePathing.configure(...)` |
+| `ReactivePathing.pathfindToPose(pose, constraints)` | Drives to a pose, around robots the camera sees. Use it instead of `AutoBuilder.pathfindToPose(...)`, which doesn't work after `ReactivePathing.configure(...)` |
 | `ReactivePathing.pathfindToPoseFlipped(bluePose, constraints)` | The same, for a pose on the blue side, flipped when you are red. Use it instead of `AutoBuilder.pathfindToPoseFlipped(...)` |
-| `ReactivePathing.pathfindThenFollowPath(path, constraints)` | Drives to a path's start, then follows it. Use it instead of `AutoBuilder.pathfindThenFollowPath(...)` |
+| `ReactivePathing.pathfindThenFollowPath(path, constraints)` | Drives to a path's start, then follows it with its regions. Also takes a path file name, such as `"Score"`. Use it instead of `AutoBuilder.pathfindThenFollowPath(...)` |
+| `ReactivePathing.pickUpClosestGamePiece(maxSpeed)` | Drives to the closest game piece the camera sees, with the intake on, until it's in |
+| `ReactivePathing.stopWhenDriverMoves(sticks...)` | In teleop, moving one of these sticks ends the commands above |
 | `ReactivePathing.reactOnlyWhen(() -> ...)` | A switch for reacting, checked when each path starts. While it is false, paths run like normal paths. |
 
 While a path with regions runs, the dashboard shows `Reactive Pathing/Step`: following the path, waiting for a robot, picking up, going back to the path, or diverting.

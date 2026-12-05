@@ -438,7 +438,7 @@ public class ReactivePathCommand extends Command {
     // Drive to the piece (a real field position, so it isn't flipped), then hold still a moment
     Command pickup =
         Commands.sequence(
-            ReactivePathing.pathfindToPose(new Pose2d(piece, heading), path.getGlobalConstraints()),
+            ReactivePathing.plainPathfindToPose(new Pose2d(piece, heading), path.getGlobalConstraints(), 0.0),
             Commands.run(ReactivePathing::stopDriving).withTimeout(HOLD_STILL_SECONDS));
     // Stop as soon as the piece is in, and never take too long
     if (ReactivePathing.hasGamePiece != null) {
@@ -485,7 +485,12 @@ public class ReactivePathCommand extends Command {
     }
 
     ReactivePathing.stopDriving(); // the pathfinder takes a moment to start: don't coast meanwhile
-    startCommand(ReactivePathing.pathfindToPoseFlipped(target, path.getGlobalConstraints()));
+    if (path.preventFlipping) {
+      // The path is already where it should be on the field: don't flip it on red
+      startCommand(ReactivePathing.plainPathfindToPose(target, path.getGlobalConstraints(), 0.0));
+    } else {
+      startCommand(ReactivePathing.plainPathfindToPoseFlipped(target, path.getGlobalConstraints()));
+    }
     setStep(Step.GOING_BACK_TO_PATH);
   }
 
@@ -503,7 +508,7 @@ public class ReactivePathCommand extends Command {
       return false;
     }
     ReactivePathing.stopDriving(); // the pathfinder takes a moment to start: don't coast meanwhile
-    startCommand(ReactivePathing.pathfindThenFollowPath(divert, divert.getGlobalConstraints()));
+    startCommand(ReactivePathing.plainPathfindThenFollowPath(divert, divert.getGlobalConstraints()));
     setStep(Step.DIVERTING);
     return true;
   }
@@ -664,8 +669,8 @@ public class ReactivePathCommand extends Command {
   }
 
   /** A position drawn on the blue side, on the real field (flipped when we are red). */
-  private static Translation2d onField(Translation2d bluePosition) {
-    if (ReactivePathing.shouldFlip.getAsBoolean()) {
+  private Translation2d onField(Translation2d bluePosition) {
+    if (ReactivePathing.shouldFlip.getAsBoolean() && !path.preventFlipping) {
       return FlippingUtil.flipFieldPosition(bluePosition);
     }
     return bluePosition;

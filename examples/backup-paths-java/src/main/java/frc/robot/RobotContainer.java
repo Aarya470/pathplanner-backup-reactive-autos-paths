@@ -20,7 +20,10 @@ import com.pathplanner.lib.path.Waypoint;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.util.Units;
+import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -39,6 +42,7 @@ import frc.robot.subsystems.SwerveSubsystem;
 public class RobotContainer {
   // The robot's subsystems and commands are defined here...
   private final SwerveSubsystem swerve = new SwerveSubsystem();
+  private final CommandXboxController driver = new CommandXboxController(0);
 
   // Object detection cameras, from Robot Detection.
   // mountedAt(forward m, left m, height m, tilt down degrees, facing degrees), measured from the
@@ -111,6 +115,28 @@ public class RobotContainer {
    * joysticks}.
    */
   private void configureBindings() {
+    // Driving with the sticks (field relative). On red, the driver faces the other way.
+    swerve.setDefaultCommand(Commands.run(() -> {
+      double flip = DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red ? -1.0 : 1.0;
+      swerve.driveFieldRelative(new ChassisSpeeds(
+          -driver.getLeftY() * 4.0 * flip, -driver.getLeftX() * 4.0 * flip, -driver.getRightX() * Math.PI));
+    }, swerve));
+
+    // Teleop: hold a button and the robot does it, reacting to the cameras like in an auto.
+    // Moving a stick gives control back right away.
+    ReactivePathing.stopWhenDriverMoves(driver::getLeftX, driver::getLeftY, driver::getRightX);
+    PathConstraints teleopConstraints = new PathConstraints(
+        3.0, 3.0, Units.degreesToRadians(360), Units.degreesToRadians(540));
+    // Only in teleop: in auto, a button press would interrupt the auto
+    Trigger teleop = new Trigger(DriverStation::isTeleop);
+    // A: drive to the scoring spot (drawn on blue, flipped on red), around robots the camera sees
+    driver.a().and(teleop).whileTrue(ReactivePathing.pathfindToPoseFlipped(
+        new Pose2d(2.15, 3.0, Rotation2d.fromDegrees(180)), teleopConstraints));
+    // B: drive to the Score path and follow it, with its regions (wait / divert)
+    driver.b().and(teleop).whileTrue(ReactivePathing.pathfindThenFollowPath("Score", teleopConstraints));
+    // X: pick up the closest game piece the camera sees
+    driver.x().and(teleop).whileTrue(ReactivePathing.pickUpClosestGamePiece(2.0));
+
     // Cameras work outside of autos too: print when a robot is within 1.5 m
     robotCamera.robotNearby(1.5).onTrue(Commands.print("Robot nearby"));
 

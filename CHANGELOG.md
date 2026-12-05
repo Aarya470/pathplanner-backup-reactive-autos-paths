@@ -2,6 +2,18 @@
 
 Each version's notes show in the app under **What's new**, and on its GitHub release.
 
+## 2.3.0
+
+Reacting in teleop: the driver holds a button and the robot does one job on its own.
+
+- New: `stopWhenDriverMoves(sticks...)`. In teleop, moving a stick ends the commands below and stops the robot, so the driver can always take over. It only counts once the sticks have been back in the middle.
+- `pathfindToPose(...)`, `pathfindToPoseFlipped(...)` and `pathfindThenFollowPath(...)` now drive around robots the camera sees (they are obstacles for PathPlanner's pathfinder), stop the robot when they start in teleop and when they are cut short, and end when the driver takes over.
+- `pathfindThenFollowPath(...)` now follows the path with its regions (wait, divert, pick up), and also takes a path file name. It stops at the path's start before following it, instead of blending in at speed.
+- New: `pickUpClosestGamePiece(maxSpeed)`: drives to the closest game piece the camera sees with the intake on, until the beam break says it's in.
+- Driving to a spot (or a path's start) never leaves the robot sitting still: closer than 0.5 m, or when PathPlanner's pathfinder finds no route (it can next to the walls), it drives a straight path there instead.
+- Autos are unchanged: their own steps (picking up, going back to the path, diverting) still use PathPlanner's plain commands.
+- Fixed: on red, a path set to never flip had its regions (and the rest of the path after a wait or pickup) flipped anyway.
+
 ## 2.2.1
 
 - A robot now counts as "in the way" if its middle is within 0.9 m of the region's part of the path (was 0.6 m): about half our robot plus half of theirs, so their bumpers would touch ours.
