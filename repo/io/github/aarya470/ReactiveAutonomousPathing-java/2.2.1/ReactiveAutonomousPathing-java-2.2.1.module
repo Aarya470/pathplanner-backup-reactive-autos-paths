@@ -1,0 +1,100 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "io.github.aarya470",
+    "module": "ReactiveAutonomousPathing-java",
+    "version": "2.2.1",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.14.3"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 17,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "ReactiveAutonomousPathing-java-2.2.1.jar",
+          "url": "ReactiveAutonomousPathing-java-2.2.1.jar",
+          "size": 27542,
+          "sha512": "eb6f85a9cfc4cabec5f36763dc7c50b432c514add68b522b2a60d201adf419a015b5ccd88c0c8a41b01a88b8e3b9bd34b06e063b8dc48daa86d0b68b0f8b38aa",
+          "sha256": "37743fe4e4df8d79fba5b7acf207aa3a37a4e029f5c25656690fcf4c43650118",
+          "sha1": "269fd0250385a34180cfb746d2bd3e64ca750807",
+          "md5": "581210558f79f027619fab42c7973c37"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 17,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "ReactiveAutonomousPathing-java-2.2.1.jar",
+          "url": "ReactiveAutonomousPathing-java-2.2.1.jar",
+          "size": 27542,
+          "sha512": "eb6f85a9cfc4cabec5f36763dc7c50b432c514add68b522b2a60d201adf419a015b5ccd88c0c8a41b01a88b8e3b9bd34b06e063b8dc48daa86d0b68b0f8b38aa",
+          "sha256": "37743fe4e4df8d79fba5b7acf207aa3a37a4e029f5c25656690fcf4c43650118",
+          "sha1": "269fd0250385a34180cfb746d2bd3e64ca750807",
+          "md5": "581210558f79f027619fab42c7973c37"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "ReactiveAutonomousPathing-java-2.2.1-sources.jar",
+          "url": "ReactiveAutonomousPathing-java-2.2.1-sources.jar",
+          "size": 15706,
+          "sha512": "dfee0f8b38467da6f670120033dfc2ae6c129445e5608d444d403bff28d97b82cfb061b49056812659c1522d4b52fea0f88160ca67f624db63b812bbc6767746",
+          "sha256": "38f58f95891ac74769034faf435c07964e9bdbf74a3df739afcb899d1f4bb4dc",
+          "sha1": "9054a753f218016aaab827c2f9cfe9adf3727923",
+          "md5": "6e5e4a84b6c314e9cd66034cfd490ebc"
+        }
+      ]
+    },
+    {
+      "name": "javadocElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "javadoc",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "ReactiveAutonomousPathing-java-2.2.1-javadoc.jar",
+          "url": "ReactiveAutonomousPathing-java-2.2.1-javadoc.jar",
+          "size": 101066,
+          "sha512": "8a8da436032e82351357c16770d4686ae15a2970317331734a66ff5981b88c6203f7995fe276da28caf7cceac689d01c624802945513bec5517817895b8e37f3",
+          "sha256": "5da81ce4bb10a9f962f81b4d5e70d0d6ec53665cbbf19221e27a233572247b57",
+          "sha1": "19c4e1de137d55dadbf8402118e99c7393a697e2",
+          "md5": "11ec18890e54326a10515d30e3707595"
+        }
+      ]
+    }
+  ]
+}
